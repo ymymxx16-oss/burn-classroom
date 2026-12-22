@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🔥 燃燒吧！全能課堂小戰士｜拔河 × 打魔王</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow-x: hidden;
+    background: #1a142e; color: #fff8eb;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  input, textarea, select { user-select: text; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+  .px-card {
+    background: #fff9ed; color: #2d1e3e;
+    border: 4px solid #2d1e3e;
+    box-shadow: 0 7px 0 #2d1e3e, 0 14px 30px rgba(0,0,0,0.35);
+    border-radius: 18px;
+  }
+  .px-dark {
+    background: #241b40; color: #fff8eb;
+    border: 4px solid #ffd86b;
+    box-shadow: 0 7px 0 #0d081a, 0 14px 30px rgba(0,0,0,0.45);
+    border-radius: 18px;
+  }
+  .btn {
+    border: 3px solid #2d1e3e; font-weight: 900; border-radius: 14px;
+    box-shadow: 0 5px 0 #2d1e3e; transition: transform .07s, box-shadow .07s, filter .12s;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #2d1e3e; }
+  .btn-red { background: #ff5252; color: #fff; }
+  .btn-blue { background: #3b82f6; color: #fff; }
+  .btn-orange { background: #ff922b; color: #fff; }
+  .btn-green { background: #2ecc71; color: #fff; }
+  .btn-purple { background: #8b5cf6; color: #fff; }
+  .btn-yellow { background: #ffd43b; color: #2d1e3e; }
+  .btn-white { background: #ffffff; color: #2d1e3e; }
+
+  .screen { display: none; width: 100%; min-height: 100%; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  @keyframes shake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-8px,4px)} 40%{transform:translate(8px,-5px)} 60%{transform:translate(-6px,-3px)} 80%{transform:translate(6px,3px)} }
+  .shake { animation: shake .32s; }
+  @keyframes popIn { 0%{transform:scale(.75);opacity:0} 100%{transform:scale(1);opacity:1} }
+  .pop-in { animation: popIn .28s cubic-bezier(.2,1.2,.4,1); }
+  @keyframes confettiFall { to { transform: translateY(110vh) rotate(540deg); } }
+  .conf { position: fixed; top: -40px; z-index: 9999; font-size: 32px; pointer-events: none; animation: confettiFall linear forwards; }
+
+  .nice-scroll::-webkit-scrollbar { width: 7px; height: 7px; }
+  .nice-scroll::-webkit-scrollbar-thumb { background: #c5b3e6; border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<!-- ==================== 1. HOME SCREEN ==================== -->
+<section id="scrHome" class="screen active items-center justify-center p-4 bg-gradient-to-b from-[#231845] via-[#341f5c] to-[#1a1230]">
+  <div class="max-w-3xl w-full space-y-5">
+    <!-- Connection Status Pill -->
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <button onclick="openNetModal()" id="homeNetBadge" class="btn btn-white text-xs sm:text-sm px-3.5 py-1.5">
+        🏠 本機模式（同電腦／AI 同樂）・點此設全班連線
+      </button>
+      <div class="flex gap-2">
+        <button onclick="toggleMute()" id="homeMuteBtn" class="btn btn-white text-xs sm:text-sm px-3 py-1.5">🔊 音效開</button>
+        <button onclick="openBankModal()" class="btn btn-yellow text-xs sm:text-sm px-3.5 py-1.5">📚 題庫管理</button>
+      </div>
+    </div>
+
+    <!-- Hero Title Card -->
+    <div class="px-dark p-6 sm:p-8 text-center relative overflow-hidden">
+      <div class="inline-block bg-[#ff5252] border-2 border-[#ffd86b] text-white text-xs sm:text-sm font-black px-4 py-1 rounded-full mb-3">
+        通用課堂像素連線對戰・國語／英文／數學／社會全適用！
+      </div>
+      <h1 class="text-4xl sm:text-6xl font-black text-[#ffd86b] tracking-wider leading-tight" style="text-shadow:4px 4px 0 #7a1c1c">
+        🔥 燃燒吧！<br><span class="text-3xl sm:text-5xl text-[#74e8ff]">全能課堂小戰士</span>
+      </h1>
+      <p class="text-sm sm:text-lg font-bold text-[#e6def7] mt-3">
+        🤼 <b>紅藍合力拔河</b> × 👹 <b>全班打大魔王</b>！答題衝連擊、引爆燃燒大絕！
+      </p>
+
+      <!-- Live Pixel Hero Parade Preview -->
+      <canvas id="homeParade" width="640" height="88" class="w-full max-w-xl mx-auto mt-4 rounded-xl bg-[#18102e] border-2 border-[#5b4894]"></canvas>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+        <button onclick="openHostLobby()" class="btn btn-orange py-4 px-6 text-xl sm:text-2xl">
+          📺 老師開房間<span class="text-xs font-bold bg-black/20 px-2 py-0.5 rounded-full">大螢幕</span>
+        </button>
+        <button onclick="openStudentJoin()" class="btn btn-blue py-4 px-6 text-xl sm:text-2xl">
+          📱 學生加入遊戲<span class="text-xs font-bold bg-black/20 px-2 py-0.5 rounded-full">平板/手機</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Feature Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+      <div class="px-card p-3.5">
+        <div class="text-3xl">📚</div>
+        <div class="font-black text-base mt-1">內建第 9、10 課＋自訂</div>
+        <p class="text-xs font-bold text-[#6c5a82] mt-0.5">直接貼上 Excel／文字就能出一份新題庫！</p>
+      </div>
+      <div class="px-card p-3.5">
+        <div class="text-3xl">🤖</div>
+        <div class="font-black text-base mt-1">免設定也能馬上玩</div>
+        <p class="text-xs font-bold text-[#6c5a82] mt-0.5">內建 AI 電腦小學生＆測試分頁，單機一樣超嗨！</p>
+      </div>
+      <div class="px-card p-3.5">
+        <div class="text-3xl">☁️</div>
+        <div class="font-black text-base mt-1">掃 QR Code 秒連線</div>
+        <p class="text-xs font-bold text-[#6c5a82] mt-0.5">接上免費 Firebase，全班 30 台平板即時開戰！</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. HOST LOBBY SCREEN ==================== -->
+<section id="scrLobby" class="screen p-3 sm:p-5 bg-gradient-to-b from-[#231845] to-[#17102c]">
+  <div class="max-w-6xl w-full mx-auto flex-1 flex flex-col gap-4">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <button onclick="leaveHostToHome()" class="btn btn-white text-sm px-3.5 py-1.5">◀ 回首頁</button>
+      <div class="text-xl sm:text-2xl font-black text-[#ffd86b]">📺 老師開房大廳</div>
+      <div class="flex gap-2">
+        <button onclick="openBankModal()" class="btn btn-yellow text-xs sm:text-sm px-3 py-1.5">📚 編輯題庫</button>
+        <button onclick="openNetModal()" class="btn btn-purple text-xs sm:text-sm px-3 py-1.5" id="lobbyNetBtn">☁️ 連線設定</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+      <!-- Left: Game Settings + Join Code / QR -->
+      <div class="lg:col-span-5 space-y-4">
+        <!-- Room Code & QR Card -->
+        <div class="px-card p-4 text-center">
+          <div class="text-xs font-black text-[#7d6899] uppercase tracking-wider">掃描 QR Code 或輸入房號加入</div>
+          <div class="flex items-center justify-center gap-4 mt-2 flex-wrap">
+            <div id="qrWrap" class="w-36 h-36 bg-white border-4 border-[#2d1e3e] rounded-xl flex items-center justify-center overflow-hidden p-1">
+              <span class="text-xs font-bold text-slate-400">載入 QR…</span>
+            </div>
+            <div class="text-left space-y-2">
+              <div>
+                <div class="text-xs font-black text-[#7d6899]">4 碼房號</div>
+                <div id="lobbyCode" class="text-5xl font-black tracking-widest text-[#ff5252] leading-none">----</div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="copyJoinLink()" class="btn btn-blue text-xs px-3 py-1.5">📋 複製連結</button>
+                <button onclick="openTestTab()" class="btn btn-green text-xs px-3 py-1.5">➕ 開測試學生分頁</button>
+              </div>
+              <div id="lobbyModeHint" class="text-[11px] font-bold text-[#6c5a82] max-w-[200px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings Card -->
+        <div class="px-card p-4 space-y-3">
+          <div class="font-black text-base">⚙️ 比賽設定</div>
+
+          <div>
+            <label class="text-xs font-black text-[#6c5a82] block mb-1">1. 競技模式</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="mTugBtn" onclick="setHostOpt('mode','tug')" class="btn btn-red py-2 text-sm">🤼 紅藍合力拔河</button>
+              <button id="mBossBtn" onclick="setHostOpt('mode','boss')" class="btn btn-white py-2 text-sm">👹 全班打大魔王</button>
+            </div>
+          </div>
+
+          <div id="bossPickerRow" class="hidden">
+            <label class="text-xs font-black text-[#6c5a82] block mb-1">選擇大魔王 & 血量</label>
+            <div class="flex gap-2 flex-wrap">
+              <select id="bossSelect" onchange="hostOpt.bossIdx=+this.value;syncMeta()" class="flex-1 border-3 border-[#2d1e3e] rounded-xl px-2.5 py-1.5 font-black text-sm bg-white">
+                <option value="0">👾 錯字大魔王</option>
+                <option value="1">🗻 作業山怪</option>
+                <option value="2">🦖 考卷哥吉拉</option>
+              </select>
+              <select id="bossHpSelect" onchange="hostOpt.bossHp=+this.value;syncMeta()" class="border-3 border-[#2d1e3e] rounded-xl px-2.5 py-1.5 font-black text-sm bg-white">
+                <option value="1200">1200 HP (輕鬆)</option>
+                <option value="2400" selected>2400 HP (標準)</option>
+                <option value="4500">4500 HP (班級大團戰)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-black text-[#6c5a82] block mb-1">2. 作答方式</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="dSelfBtn" onclick="setHostOpt('display','self')" class="btn btn-purple py-2 text-xs sm:text-sm">📱 平板自刷連答</button>
+              <button id="dBigBtn" onclick="setHostOpt('display','big')" class="btn btn-white py-2 text-xs sm:text-sm">📺 看大螢幕搶答</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <label class="text-xs font-black text-[#6c5a82] block mb-1">3. 使用題庫</label>
+              <select id="lobbyBankSel" onchange="hostOpt.bankId=this.value;syncMeta()" class="w-full border-3 border-[#2d1e3e] rounded-xl px-2.5 py-1.5 font-black text-sm bg-white"></select>
+            </div>
+            <div>
+              <label class="text-xs font-black text-[#6c5a82] block mb-1">4. 時間</label>
+              <select id="lobbyDurSel" onchange="hostOpt.duration=+this.value;syncMeta()" class="w-full border-3 border-[#2d1e3e] rounded-xl px-2 py-1.5 font-black text-sm bg-white">
+                <option value="60">60 秒</option>
+                <option value="90" selected>90 秒</option>
+                <option value="120">120 秒</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Joined Players Roster & Start -->
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        <div class="px-dark p-4 flex-1 flex flex-col min-h-[280px]">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <div class="font-black text-lg text-[#ffd86b]">👥 已加入的小戰士（<span id="rosterCount">0</span> 人）</div>
+            <div class="flex gap-2">
+              <button onclick="addBots(4)" class="btn btn-yellow text-xs px-3 py-1.5">🤖 ＋4 位電腦小學生</button>
+              <button onclick="clearBots()" class="btn btn-white text-xs px-2.5 py-1.5">清空 AI</button>
+            </div>
+          </div>
+          <div id="rosterGrid" class="flex-1 overflow-y-auto nice-scroll grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <button onclick="startMatch()" class="btn btn-orange w-full py-4 text-2xl sm:text-3xl tracking-wider">
+          🔥 準備好了！開始比賽！
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 3. HOST ARENA SCREEN ==================== -->
+<section id="scrArena" class="screen h-full overflow-hidden bg-[#140e26] relative">
+  <!-- Arena Top HUD -->
+  <div class="shrink-0 z-20 bg-[#1e1538]/95 border-b-4 border-[#ffd86b] px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+    <div id="arenaLeftHud" class="flex items-center gap-2 font-black text-sm sm:text-lg">
+      <span class="bg-[#ff5252] px-3 py-1 rounded-xl border-2 border-white">🔴 紅隊 <span id="hudRedPwr">0</span></span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="bg-[#ffd43b] text-[#2d1e3e] border-3 border-[#2d1e3e] rounded-xl px-4 py-0.5 text-center">
+        <div class="text-[10px] font-black leading-none">TIME</div>
+        <div id="arenaTime" class="text-2xl sm:text-3xl font-black tabular-nums leading-tight">90</div>
+      </div>
+      <span id="arenaRoomMini" class="hidden sm:inline-block text-xs font-black bg-white/10 px-2.5 py-1 rounded-lg">房號 ----</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div id="arenaRightHud" class="font-black text-sm sm:text-lg">
+        <span class="bg-[#3b82f6] px-3 py-1 rounded-xl border-2 border-white">🔵 藍隊 <span id="hudBluePwr">0</span></span>
+      </div>
+      <button onclick="toggleMute()" id="arenaMuteBtn" class="btn btn-white text-xs px-2.5 py-1.5">🔊</button>
+      <button onclick="endMatchEarly()" class="btn btn-red text-xs px-3 py-1.5">⏹ 結束</button>
+    </div>
+  </div>
+
+  <!-- Big-Screen Question Overlay (Only shown when display === 'big') -->
+  <div id="bigQBar" class="hidden shrink-0 z-20 bg-[#fff9ed] text-[#2d1e3e] border-b-4 border-[#2d1e3e] px-4 py-2.5 shadow-xl">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-xs font-black bg-[#8b5cf6] text-white px-2.5 py-0.5 rounded-full" id="bigQNum">第 1 題</span>
+        <div id="bigQText" class="flex-1 font-black text-lg sm:text-2xl text-center">題目載入中…</div>
+        <button onclick="nextBigQuestion()" class="btn btn-orange text-xs px-3 py-1">下一題 ▶</button>
+      </div>
+      <div id="bigQOpts" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Live 2D Pixel Canvas -->
+  <div id="arenaCanvasWrap" class="relative flex-1 min-h-0 w-full overflow-hidden">
+    <canvas id="arenaCv" class="w-full h-full block"></canvas>
+
+    <!-- Countdown Banner (3, 2, 1, GO!) -->
+    <div id="cdOverlay" class="hidden absolute inset-0 bg-black/55 z-30 flex items-center justify-center">
+      <div id="cdText" class="text-8xl sm:text-9xl font-black text-[#ffd86b] drop-shadow-[0_8px_0_#7a1c1c]">3</div>
+    </div>
+
+    <!-- Victory / Result Overlay -->
+    <div id="winOverlay" class="hidden absolute inset-0 bg-black/75 z-30 flex items-center justify-center p-4">
+      <div class="px-dark max-w-xl w-full p-6 text-center space-y-4 pop-in">
+        <div id="winEmoji" class="text-6xl">🏆</div>
+        <h2 id="winTitle" class="text-3xl sm:text-5xl font-black text-[#ffd86b]">紅隊獲勝！</h2>
+        <p id="winSub" class="text-base font-bold text-[#e6def7]"></p>
+        <div class="bg-[#17102c] border-2 border-[#6e5ca3] rounded-2xl p-4 text-left">
+          <div class="font-black text-sm text-[#ffd86b] mb-2">🌟 本場 MVP 戰力排行榜 TOP 5</div>
+          <div id="winMvpList" class="space-y-1.5 text-sm font-black"></div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button onclick="startMatch()" class="btn btn-orange px-6 py-3 text-lg">🔥 再戰一場！</button>
+          <button onclick="backToLobby()" class="btn btn-blue px-5 py-3 text-base">⚙️ 回大廳換模式</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 4. STUDENT JOIN & PLAY SCREEN ==================== -->
+<section id="scrStudent" class="screen items-center justify-center p-4 bg-gradient-to-b from-[#1e2952] to-[#13182e]">
+  <!-- Step A: Join Form -->
+  <div id="stuJoinCard" class="px-card max-w-md w-full p-5 sm:p-6 space-y-4">
+    <div class="flex items-center justify-between">
+      <button onclick="showScreen('scrHome')" class="btn btn-white text-xs px-3 py-1">◀ 首頁</button>
+      <span id="stuNetTag" class="text-xs font-black bg-[#eef2ff] text-[#3b5bdb] px-2.5 py-1 rounded-full">🏠 本機模式</span>
+    </div>
+    <h2 class="text-2xl font-black text-center">📱 加入小戰士戰場</h2>
+
+    <div class="grid grid-cols-2 gap-2.5">
+      <div>
+        <label class="text-xs font-black text-[#6c5a82]">4 碼房號</label>
+        <input id="stuCode" type="text" inputmode="numeric" maxlength="4" placeholder="例：1234" class="w-full border-3 border-[#2d1e3e] rounded-xl px-3 py-2 text-2xl font-black text-center tracking-widest bg-white">
+      </div>
+      <div>
+        <label class="text-xs font-black text-[#6c5a82]">你的名字</label>
+        <input id="stuName" type="text" maxlength="8" placeholder="例：小明" class="w-full border-3 border-[#2d1e3e] rounded-xl px-3 py-2 text-lg font-black text-center bg-white">
+      </div>
+    </div>
+
+    <div>
+      <label class="text-xs font-black text-[#6c5a82] block mb-1">選擇隊伍（拔河模式生效）</label>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="stRed" onclick="stuPickTeam('red')" class="btn btn-red py-2 text-base">🔴 紅隊</button>
+        <button id="stBlue" onclick="stuPickTeam('blue')" class="btn btn-white py-2 text-base">🔵 藍隊</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="text-xs font-black text-[#6c5a82] block mb-1">挑選你的像素角色</label>
+      <div id="stuAvatarGrid" class="grid grid-cols-6 gap-1.5"></div>
+    </div>
+
+    <div id="stuJoinErr" class="hidden text-center text-sm font-black text-[#e03131] bg-[#fff5f5] p-2 rounded-xl"></div>
+    <button onclick="joinRoom()" class="btn btn-orange w-full py-3.5 text-xl">🚀 衝進戰場！</button>
+  </div>
+
+  <!-- Step B: Waiting Room -->
+  <div id="stuWaitCard" class="hidden px-dark max-w-md w-full p-6 text-center space-y-4">
+    <div id="stuWaitBadge" class="inline-block px-4 py-1 rounded-full font-black text-sm bg-[#ff5252]">🔴 紅隊・房號 0000</div>
+    <canvas id="stuWaitAv" width="96" height="96" class="mx-auto bg-[#161029] rounded-2xl border-4 border-[#ffd86b]"></canvas>
+    <h3 id="stuWaitName" class="text-2xl font-black text-[#ffd86b]">小戰士</h3>
+    <p class="text-base font-bold text-[#c7d2fe] animate-pulse">⏳ 已成功連線！等待老師在大螢幕按「開始比賽」…</p>
+    <button onclick="leaveStudent()" class="btn btn-white text-xs px-4 py-1.5">離開房間</button>
+  </div>
+
+  <!-- Step C: Active Quiz Controller -->
+  <div id="stuPlayCard" class="hidden max-w-xl w-full flex flex-col gap-3">
+    <div class="flex items-center justify-between bg-[#241b40] border-3 border-[#ffd86b] rounded-2xl px-4 py-2">
+      <div class="font-black text-sm sm:text-base" id="stuPlayWho">🔴 小明</div>
+      <div class="flex items-center gap-3 font-black">
+        <span class="text-[#ffd86b]" id="stuCombo">🔥 x0</span>
+        <span class="text-[#2ecc71]" id="stuScore">答對 0</span>
+      </div>
+    </div>
+
+    <div id="stuFeedback" class="hidden text-center font-black text-lg py-2 px-4 rounded-2xl border-3 border-[#2d1e3e]"></div>
+
+    <div class="px-card p-4 sm:p-5 space-y-3">
+      <div id="stuQTitle" class="text-xl sm:text-2xl font-black text-center leading-snug min-h-[56px] flex items-center justify-center">題目載入中…</div>
+      <div id="stuOpts" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Step D: Student Result -->
+  <div id="stuEndCard" class="hidden px-dark max-w-md w-full p-6 text-center space-y-4 pop-in">
+    <div class="text-6xl">🎉</div>
+    <h2 id="stuEndTitle" class="text-3xl font-black text-[#ffd86b]">比賽結束！</h2>
+    <div class="bg-[#161029] rounded-2xl p-4 grid grid-cols-2 gap-3 font-black">
+      <div><div class="text-xs text-slate-400">答對題數</div><div id="stuEndRight" class="text-3xl text-[#2ecc71]">0</div></div>
+      <div><div class="text-xs text-slate-400">最高連擊</div><div id="stuEndCombo" class="text-3xl text-[#ffd86b]">x0</div></div>
+    </div>
+    <p class="text-sm font-bold text-[#c7d2fe]">等待老師開啟下一場，或返回首頁！</p>
+    <button onclick="leaveStudent()" class="btn btn-blue px-6 py-2.5 text-base">回首頁</button>
+  </div>
+</section>
+
+<!-- ==================== MODAL: QUESTION BANK MANAGER ==================== -->
+<div id="bankModal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-3 sm:p-5" onclick="if(event.target===this)closeModal('bankModal')">
+  <div class="px-card max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-[#2d1e3e] text-white px-5 py-3.5 flex items-center justify-between">
+      <h3 class="text-xl font-black text-[#ffd86b]">📚 通用題庫管理中心（任何科目都能出！）</h3>
+      <button onclick="closeModal('bankModal')" class="bg-white/20 w-8 h-8 rounded-full font-black">✕</button>
+    </div>
+    <div class="p-4 sm:p-5 overflow-y-auto nice-scroll grid grid-cols-1 md:grid-cols-12 gap-4 flex-1">
+      <!-- Saved Banks List -->
+      <div class="md:col-span-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-black text-sm">已存的題庫</span>
+          <button onclick="newBank()" class="btn btn-green text-xs px-2.5 py-1">＋ 新增</button>
+        </div>
+        <div id="bankList" class="space-y-1.5 max-h-[340px] overflow-y-auto nice-scroll pr-1"></div>
+        <div class="pt-2 border-t-2 border-[#e9dcc9] flex gap-1.5 flex-wrap">
+          <button onclick="exportBanks()" class="btn btn-blue text-xs px-2.5 py-1.5 flex-1">⬇ 匯出全部</button>
+          <label class="btn btn-purple text-xs px-2.5 py-1.5 flex-1 cursor-pointer">⬆ 匯入檔<input type="file" accept=".json,.csv,.txt" class="hidden" onchange="importBanks(event)"></label>
+        </div>
+      </div>
+
+      <!-- Editor -->
+      <div class="md:col-span-8 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <input id="edBankName" type="text" placeholder="題庫名稱（例如：六上國語第11課）" class="flex-1 border-3 border-[#2d1e3e] rounded-xl px-3 py-1.5 font-black bg-white">
+          <span id="edCount" class="text-xs font-black bg-[#eef2ff] text-[#3b5bdb] px-2.5 py-1.5 rounded-xl shrink-0">0 題</span>
+        </div>
+        <div class="bg-[#fff3cd] border-2 border-[#f2c94c] rounded-xl p-2.5 text-xs font-bold text-[#664d03]">
+          ✏️ <b>超簡單格式（一行一題，可用逗號或 Excel 貼上）：</b><br>
+          <code>題目, 正確答案, 干擾選項1, 干擾選項2, 干擾選項3</code><br>
+          （選項順序在遊戲中會自動打亂！）
+        </div>
+        <textarea id="edBankText" rows="11" oninput="updateEdCount()" class="w-full border-3 border-[#2d1e3e] rounded-xl p-3 text-sm font-bold bg-white font-mono" placeholder="例：&#10;apple 的中文是？, 蘋果, 香蕉, 西瓜, 鳳梨&#10;7 × 8 ＝？, 56, 54, 48, 64"></textarea>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <button onclick="deleteCurBank()" class="btn btn-red text-xs px-3 py-2">🗑️ 刪除此題庫</button>
+          <button onclick="saveCurBank()" class="btn btn-green text-sm px-6 py-2">💾 儲存題庫</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: FIREBASE CONNECTION WIZARD ==================== -->
+<div id="netModal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-3 sm:p-5" onclick="if(event.target===this)closeModal('netModal')">
+  <div class="px-card max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-[#2d1e3e] text-white px-5 py-3.5 flex items-center justify-between">
+      <h3 class="text-xl font-black text-[#ffd86b]">☁️ 全班平板即時連線設定（Firebase 免費版）</h3>
+      <button onclick="closeModal('netModal')" class="bg-white/20 w-8 h-8 rounded-full font-black">✕</button>
+    </div>
+    <div class="p-5 overflow-y-auto nice-scroll space-y-4 text-sm">
+      <div class="bg-[#eef6ff] border-2 border-[#74c0fc] rounded-2xl p-3.5 font-bold text-[#1864ab]">
+        💡 <b>免設定也能玩：</b>不填任何網址時，預設為「本機模式」，支援同電腦開分頁測試與 AI 電腦小學生。<br>
+        🚀 <b>開啟全班 30 台平板掃碼連線：</b>只要貼上你的免費 Firebase Realtime Database 網址，QR Code 會自動帶入設定，<b>學生平板完全免設定</b>！
+      </div>
+
+      <div>
+        <label class="font-black block mb-1">貼上 Firebase <code>databaseURL</code>（或整段 <code>firebaseConfig</code> 程式碼）：</label>
+        <textarea id="fbInput" rows="3" class="w-full border-3 border-[#2d1e3e] rounded-xl p-3 font-mono text-xs bg-white" placeholder="例如：https://my-class-default-rtdb.asia-southeast1.firebasedatabase.app"></textarea>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="saveAndTestFb()" class="btn btn-green px-5 py-2 text-sm">🧪 儲存並測試連線</button>
+        <button onclick="clearFb()" class="btn btn-white px-4 py-2 text-sm">🏠 切回本機模式</button>
+      </div>
+      <div id="fbStatus" class="hidden p-3 rounded-xl font-black text-sm"></div>
+
+      <details class="bg-[#fff7e6] border-2 border-[#ffd43b] rounded-2xl p-3.5">
+        <summary class="font-black cursor-pointer text-base">📖 3 分鐘免費開通 Firebase 教學（點我展開）</summary>
+        <ol class="list-decimal pl-5 mt-2 space-y-1.5 font-bold text-xs sm:text-sm text-[#5c4300]">
+          <li>前往 <b>console.firebase.google.com</b>，用 Google 帳號登入並按「新增專案」。</li>
+          <li>左側選單點「建構」➔「<b>Realtime Database</b>」➔「建立資料庫」（地區選新加坡），安全規則選「<b>以測試模式啟動</b>」。</li>
+          <li>建立完成後，畫面上方會有一串 <code>https://xxx.firebasedatabase.app</code> 網址，複製貼到上面格子按「測試連線」就完成了！</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#2d1e3e] text-[#ffd86b] border-3 border-[#ffd86b] px-5 py-2.5 rounded-full font-black text-sm shadow-2xl"></div>
+
+<script>
+/* =================== 1. 12 PIXEL HEROES & PROCEDURAL SPRITE RENDERER =================== */
+const HEROES = [
+  { name:'小書生', body:'#38bdf8', hat:'#1e3a8a', hatType:'scholar', skin:'#ffe0bd' },
+  { name:'小恐龍', body:'#4ade80', hat:'#15803d', hatType:'dino', skin:'#bbf7d0' },
+  { name:'小忍者', body:'#334155', hat:'#ef4444', hatType:'ninja', skin:'#ffe0bd' },
+  { name:'魔法師', body:'#8b5cf6', hat:'#4c1d95', hatType:'wizard', skin:'#ffe0bd' },
+  { name:'小靈狐', body:'#fb923c', hat:'#ea580c', hatType:'fox', skin:'#fff1e6' },
+  { name:'小貓咪', body:'#f472b6', hat:'#be185d', hatType:'cat', skin:'#ffe4e6' },
+  { name:'機器人', body:'#60a5fa', hat:'#1d4ed8', hatType:'robo', skin:'#dbeafe' },
+  { name:'小柴犬', body:'#facc15', hat:'#ca8a04', hatType:'fox', skin:'#fef9c3' },
+  { name:'小勇者', body:'#ef4444', hat:'#facc15', hatType:'crown', skin:'#ffe0bd' },
+  { name:'小熊貓', body:'#f8fafc', hat:'#1e293b', hatType:'cat', skin:'#ffffff' },
+  { name:'太空人', body:'#e2e8f0', hat:'#38bdf8', hatType:'robo', skin:'#ffe0bd' },
+  { name:'火焰騎士', body:'#dc2626', hat:'#f97316', hatType:'crown', skin:'#ffe0bd' }
+];
+const BOSSES = [
+  { name:'錯字大魔王', col:'#7c3aed', accent:'#f43f5e', emoji:'👾', skills:['魔王詠唱「全班改錯十遍」！','魔王發射「破音字亂彈」！','魔王施放「忘記寫標點詛咒」！'] },
+  { name:'作業山怪', col:'#b45309', accent:'#fbbf24', emoji:'🗻', skills:['山怪召喚「十張學習單崩落」！','山怪使出「寒假作業泰山壓頂」！','山怪吼叫「國習還沒訂正」！'] },
+  { name:'考卷哥吉拉', col:'#15803d', accent:'#22d3ee', emoji:'🦖', skills:['哥吉拉噴出「聽寫滿分射線」！','哥吉拉發動「月考倒數咆哮」！','哥吉拉甩出「閱讀測驗巨尾」！'] }
+];
+
+function drawPixelHero(ctx, x, y, avIdx, scale=3, flip=false, state='idle', t=0) {
+  const h = HEROES[avIdx % HEROES.length];
+  ctx.save();
+  ctx.translate(x, y);
+  if (flip) ctx.scale(-1, 1);
+  const bob = state === 'pull' ? Math.sin(t * 18) * 2 : Math.sin(t * 5 + avIdx) * 1.5;
+  const lean = state === 'pull' ? -0.18 : (state === 'dizzy' ? Math.sin(t * 24) * 0.25 : 0);
+  ctx.rotate(lean);
+  const p = (px, py, pw, ph, c) => { ctx.fillStyle = c; ctx.fillRect(px*scale, (py+bob)*scale, pw*scale, ph*scale); };
+
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.fillRect(-5*scale, 8*scale, 10*scale, 2*scale);
+  // Legs
+  const step = state === 'pull' ? Math.sin(t*16)*1.2 : 0;
+  p(-4, 5, 3, 3 + step, '#2d1e3e');
+  p(1, 5, 3, 3 - step, '#2d1e3e');
+  // Body
+  p(-5, -1, 10, 7, h.body);
+  p(-5, 3, 10, 1.5, '#ffd86b'); // belt
+  // Head
+  p(-5, -9, 10, 8, h.skin);
+  // Eyes
+  if (state === 'dizzy') {
+    p(-3, -6, 2, 2, '#ef4444'); p(2, -6, 2, 2, '#ef4444');
+  } else {
+    p(-3, -6, 1.6, 2.2, '#1e1b2e'); p(2, -6, 1.6, 2.2, '#1e1b2e');
+    p(-4, -4, 1.5, 1, '#fda4af'); p(3, -4, 1.5, 1, '#fda4af'); // blush
+  }
+  // Hat / Ears
+  if (h.hatType === 'wizard') {
+    p(-6, -10, 12, 2, h.hat); p(-4, -13, 8, 3, h.hat); p(-2, -15, 4, 2, '#ffd86b');
+  } else if (h.hatType === 'fox' || h.hatType === 'cat') {
+    p(-5, -12, 3, 3, h.hat); p(2, -12, 3, 3, h.hat);
+    p(-4, -11, 1.5, 1.5, '#fff'); p(2.5, -11, 1.5, 1.5, '#fff');
+  } else if (h.hatType === 'crown') {
+    p(-5, -12, 10, 3, h.hat); p(-5, -14, 2, 2, h.hat); p(-1, -14, 2, 2, h.hat); p(3, -14, 2, 2, h.hat);
+  } else if (h.hatType === 'dino') {
+    p(-5, -11, 10, 3, h.hat); p(-3, -13, 2, 2, '#facc15'); p(1, -13, 2, 2, '#facc15');
+  } else if (h.hatType === 'robo') {
+    p(-5, -10, 10, 2, h.hat); p(-1, -13, 2, 3, '#94a3b8'); p(-2, -15, 4, 2, '#38bdf8');
+  } else if (h.hatType === 'ninja') {
+    p(-5, -9, 10, 2.5, h.hat); p(-8, -8.5, 3, 1.5, h.hat);
+  } else { // scholar
+    p(-6, -11, 12, 2.5, h.hat); p(-4, -13, 8, 2, h.hat);
+  }
+  // Arms
+  p(4, 0, 3, 2.5, h.skin);
+  // Fire Aura on Burst
+  if (state === 'burst') {
+    ctx.strokeStyle = '#ff922b'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(-7*scale, -15*scale, 14*scale, 24*scale);
+  }
+  ctx.restore();
+}
+
+/* =================== 2. BUILT-IN QUESTION BANKS & STORAGE =================== */
+const DEFAULT_BANKS = [
+  {
+    id: 'l10_xishu', name: '南一六上 L10〈戲術〉',
+    text: `〈戲術〉是清代哪一位作家的作品？, 蒲松齡, 羅貫中, 吳承恩, 施耐庵
+〈戲術〉選自哪一部著名文言短篇小說集？, 聊齋誌異, 三國演義, 世說新語, 西遊記
+「頃刻兩席皆滿」的「頃」讀音與意思是？, ㄑㄧㄥˇ・極短時間, ㄑㄧㄥ・倒出來, ㄑㄧㄥˋ・慶祝, ㄐㄧㄥˇ・很久
+「畢而舉之，猶空桶」中的「之」是指什麼？, 木桶, 白米, 草席, 觀眾
+「畢而舉之，『猶』空桶」中的「猶」意思是？, 依然、還是, 猶豫不決, 已經破掉, 非常沉重
+「頃刻兩席皆滿」與「猶空桶」形成強烈對比，是什麼修辭？, 映襯, 譬喻, 擬人, 排比
+哪一組語詞最能表現魔術師「手法快速俐落」？, 旋出、即有、頃刻, 無底、中空, 二席、街上, 白米、空桶
+「『亦』如俗戲」與「奇在多『也』」，「亦」和「也」是？, 語助詞, 動詞, 量詞, 形容詞
+「桶可容升；無底，中空」這句話主要介紹什麼？, 魔術道具的特徵, 觀眾的反應, 魔術師的穿著, 表演結束的心得
+作者最後讚嘆「奇在多也！」，最驚奇的地方是？, 無底空桶變出極多白米, 桶子超級巨大, 觀眾人數很多, 街上非常熱鬧
+「『旋出、即有』＿＿描繪神奇，＿＿展現俐落。」應填入？, 既……亦……, 雖然……卻……, 因為……所以……, 與其……不如……
+「『頃刻兩席皆滿』＿＿點出快速，＿＿加強驚奇效果。」應填入？, 除了……更……, 不是……就是……, 寧可……也不……, 即使……也……
+不到百字就把人物、道具、過程寫得清清楚楚，可用哪個成語？, 鉅細靡遺, 以卵擊石, 勃然大怒, 三足鼎立
+觀眾看完表演忍不住不停讚嘆奇妙，最適合哪個成語？, 嘖嘖稱奇, 大勢已去, 驚慌不已, 憂心如焚
+課文賞析用了哪一組連接詞讓魔術歷程條理分明？, 首先、接著、最後, 因為、所以、但是, 雖然、卻、還是, 如果、就、否則`
+  },
+  {
+    id: 'l9_chibi', name: '南一六上 L9〈火燒連環船〉',
+    text: `〈火燒連環船〉改寫自哪一部古典小說？, 三國演義, 水滸傳, 西遊記, 聊齋誌異
+「顛簸」的「簸」正確讀音是？, ㄅㄛˇ, ㄆㄛ, ㄅㄛˋ, ㄆㄛˇ
+曹操為什麼覺得不必擔心敵人火攻？, 冬天只吹西北風，火會燒回聯軍, 他的戰船防火, 江水太深火燒不起來, 士兵會游泳
+主動與周瑜密談，演出「苦肉計」詐降的老將是誰？, 黃蓋, 龐統, 劉備, 孫權
+趁曹兵暈船生病時，向曹操獻上「連環計」的是誰？, 龐統, 諸葛亮, 黃蓋, 周瑜
+精通天文、早已預測近日會颳東南風而氣定神閒的是？, 諸葛亮, 曹操, 周瑜, 劉備
+「萬事俱備，只欠東風」用來比喻什麼？, 一切就緒只差最後關鍵條件, 冬天風很大, 東風最溫暖, 做事靠運氣
+黃蓋領來的二十幾艘小船裡其實裝了什麼？, 乾柴和油等易燃物, 滿滿的軍糧白米, 黃金與珠寶, 木板與鐵鍊
+連環戰船遇到火攻時為什麼無法逃脫？, 頭尾都被鐵鍊鎖在一起, 船帆全部破了, 士兵睡著了, 船太小開不動
+赤壁之戰後形成了哪三方「三足鼎立」的局面？, 曹操、孫權、劉備, 曹操、周瑜、黃蓋, 孫權、劉備、龐統, 曹操、諸葛亮、周瑜
+「與孫劉聯軍隔江對『峙』」的「峙」讀音是？, ㄓˋ, ㄕˋ, ㄔˊ, ㄙˋ
+周瑜和諸葛亮認為正面交戰如同「＿＿＿」，因此改採火攻？, 以卵擊石, 汗馬功勞, 氣定神閒, 三足鼎立
+哪一句「氣定神閒」使用最正確？, 他上台演講依然氣定神閒, 跑完操場他氣定神閒大喘氣, 找不到作業他氣定神閒大哭, 下課大家氣定神閒衝出教室
+曹操看見黃蓋詐降又連好戰船，表現出哪種性格？, 自負輕敵, 謙虛謹慎, 膽小怕事, 優柔寡斷
+「煙霧瀰漫江面十餘里」的「瀰」部首是？, 水部, 弓部, 米部, 火部`
+  },
+  {
+    id: 'mix_fun', name: '綜合趣味快算＋成語大挑戰',
+    text: `12 × 8 ＝ ？, 96, 86, 94, 108
+25 × 4 ＋ 35 ＝ ？, 135, 125, 145, 115
+成語「畫蛇添足」比喻什麼？, 多此一舉反弄巧成拙, 畫畫非常厲害, 動作非常迅速, 非常愛護動物
+英文 "library" 是什麼意思？, 圖書館, 超級市場, 遊樂園, 醫院
+144 ÷ 12 ＝ ？, 12, 11, 14, 13
+成語「守株待兔」勸人不要怎麼做？, 不努力只想坐享其成, 愛護小動物, 每天早起運動, 保護大樹
+台灣的最高峰是哪一座山？, 玉山, 阿里山, 雪山, 合歡山
+0.5 ＋ 0.75 ＝ ？, 1.25, 1.15, 1.35, 0.80
+成語「井底之蛙」形容人怎麼樣？, 見識非常狹小, 很會游泳跳遠, 聲音非常洪亮, 個子非常高大
+英文 "Wednesday" 是星期幾？, 星期三, 星期二, 星期四, 星期五
+一個三角形的內角和是幾度？, 180 度, 90 度, 360 度, 270 度
+成語「一舉兩得」意思是？, 做一件事同時得到兩種好處, 舉起兩塊石頭, 考兩次試, 跑贏兩個人`
+  }
+];
+
+const LS_BANKS = 'burn_cls_banks_v1';
+const LS_FB = 'burn_cls_fb_v1';
+let banks = [];
+function loadBanks() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS_BANKS));
+    banks = Array.isArray(raw) && raw.length ? raw : JSON.parse(JSON.stringify(DEFAULT_BANKS));
+  } catch(e) { banks = JSON.parse(JSON.stringify(DEFAULT_BANKS)); }
+}
+function saveBanks() { try { localStorage.setItem(LS_BANKS, JSON.stringify(banks)); } catch(e) {} }
+function parseBankText(txt) {
+  const out = [];
+  String(txt || '').split(/\r?\n/).forEach(line => {
+    const t = line.trim(); if (!t) return;
+    const parts = t.split(/\t|[,，]/).map(s => s.trim()).filter(Boolean);
+    if (parts.length >= 3) {
+      const q = parts[0], ans = parts[1], opts = parts.slice(1, 5);
+      while (opts.length < 4) opts.push('以上皆非');
+      out.push({ q, ans, opts });
+    }
+  });
+  return out;
+}
+loadBanks();
+
+/* =================== 3. 8-BIT AUDIO SYNTH =================== */
+let actx = null, muted = false;
+function ac() { return actx || (actx = new (window.AudioContext || window.webkitAudioContext)()); }
+function sfx(f, d=0.09, type='square', vol=0.14, delay=0) {
+  if (muted) return;
+  try {
+    const c = ac(), o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = f; o.connect(g); g.connect(c.destination);
+    const t = c.currentTime + delay;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.start(t); o.stop(t + d);
+  } catch(e) {}
+}
+function sfxHit(crit) {
+  if (crit) { [523,659,784,1046].forEach((f,i)=>sfx(f,.08,'square',.14,i*.04)); }
+  else { sfx(460, .07, 'triangle', .16); sfx(690, .08, 'square', .1, .04); }
+}
+function sfxWrong() { sfx(175, .15, 'sawtooth', .15); sfx(125, .22, 'sawtooth', .15, .1); }
+function sfxWin() { [523,659,784,1046,784,1046].forEach((f,i)=>sfx(f,i===5?.35:.11,'square',.15,i*.11)); }
+function toggleMute() {
+  muted = !muted;
+  const txt = muted ? '🔇 靜音' : '🔊 音效開';
+  const b1 = document.getElementById('homeMuteBtn'); if (b1) b1.textContent = txt;
+  const b2 = document.getElementById('arenaMuteBtn'); if (b2) b2.textContent = muted ? '🔇' : '🔊';
+}
+
+/* =================== 4. NETWORK ABSTRACTION (LOCAL + FIREBASE RTDB REST) =================== */
+let fbUrl = '';
+try { fbUrl = localStorage.getItem(LS_FB) || ''; } catch(e) {}
+// Allow student QR URL to override fbUrl via ?db=
+const urlParams = new URLSearchParams(location.search);
+if (urlParams.get('db')) {
+  try { fbUrl = atob(urlParams.get('db')).replace(/\/+$/, ''); } catch(e) {}
+}
+
+function cleanFbUrl(input) {
+  const s = String(input || '').trim();
+  const m = s.match(/https:\/\/[a-zA-Z0-9._-]+(?:firebaseio\.com|firebasedatabase\.app)/);
+  return m ? m[0].replace(/\/+$/, '') : '';
+}
+
+const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('burn_classroom_v1') : null;
+const Net = {
+  isCloud() { return !!fbUrl; },
+  async put(path, data) {
+    if (fbUrl) {
+      const r = await fetch(`${fbUrl}/${path}.json`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+      if (!r.ok) throw new Error('Firebase HTTP ' + r.status);
+    } else {
+      localStorage.setItem('bc_' + path, JSON.stringify(data));
+      if (bc) bc.postMessage({ type:'put', path, data });
+    }
+  },
+  async push(path, data) {
+    if (fbUrl) {
+      const r = await fetch(`${fbUrl}/${path}.json`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+      if (!r.ok) throw new Error('Firebase HTTP ' + r.status);
+    } else {
+      const k = 'e_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+      const cur = JSON.parse(localStorage.getItem('bc_' + path) || '{}');
+      cur[k] = data;
+      localStorage.setItem('bc_' + path, JSON.stringify(cur));
+      if (bc) bc.postMessage({ type:'push', path, key:k, data });
+    }
+  },
+  async get(path) {
+    if (fbUrl) {
+      const r = await fetch(`${fbUrl}/${path}.json`);
+      if (!r.ok) return null;
+      return await r.json();
+    } else {
+      try { return JSON.parse(localStorage.getItem('bc_' + path) || 'null'); } catch(e) { return null; }
+    }
+  }
+};
+
+function refreshNetBadges() {
+  const cloud = Net.isCloud();
+  const hb = document.getElementById('homeNetBadge');
+  hb.textContent = cloud ? '☁️ 雲端連線模式（全班平板可掃碼加入）' : '🏠 本機模式（同電腦／AI 同樂）・點此設全班連線';
+  hb.className = 'btn text-xs sm:text-sm px-3.5 py-1.5 ' + (cloud ? 'btn-green' : 'btn-white');
+  const st = document.getElementById('stuNetTag');
+  if (st) st.textContent = cloud ? '☁️ 雲端連線' : '🏠 本機模式';
+  const lh = document.getElementById('lobbyModeHint');
+  if (lh) lh.textContent = cloud ? '✅ 已連線 Firebase，學生掃碼即可跨平板加入！' : '💡 目前為本機模式：可點「開測試學生分頁」或按右側「＋電腦小學生」立刻體驗！';
+}
+
+/* =================== 5. NAVIGATION & UTILITIES =================== */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+function burstConfetti() {
+  const em = ['🎉','🔥','⭐','🏆','✨','💥'];
+  for (let i = 0; i < 36; i++) {
+    const s = document.createElement('span'); s.className = 'conf'; s.textContent = em[i % em.length];
+    s.style.left = Math.random()*100 + 'vw'; s.style.animationDuration = (1.5 + Math.random()*1.5) + 's';
+    s.style.animationDelay = (Math.random()*0.4) + 's'; document.body.appendChild(s);
+    setTimeout(() => s.remove(), 3500);
+  }
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* =================== 6. HOME PARADE ANIMATION =================== */
+(function runHomeParade(){
+  const cv = document.getElementById('homeParade');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  let t = 0;
+  function frame() {
+    if (document.getElementById('scrHome').classList.contains('active')) {
+      t += 0.03;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (let i = 0; i < 10; i++) {
+        const x = ((i * 72 + t * 28) % (cv.width + 60)) - 30;
+        drawPixelHero(ctx, x, 58, i, 2.6, false, 'pull', t + i);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+/* =================== 7. QUESTION BANK MODAL =================== */
+let curEdId = null;
+function openBankModal() {
+  curEdId = banks[0]?.id || null;
+  renderBankModal();
+  openModal('bankModal');
+}
+function renderBankModal() {
+  document.getElementById('bankList').innerHTML = banks.map(b => {
+    const cnt = parseBankText(b.text).length;
+    const act = b.id === curEdId;
+    return `<button onclick="selectBank('${b.id}')" class="w-full text-left px-3 py-2 rounded-xl border-2 font-black text-xs sm:text-sm flex justify-between items-center ${act ? 'bg-[#ffd43b] border-[#2d1e3e]' : 'bg-white border-[#e5d5be] hover:bg-[#fff4dc]'}">
+      <span class="truncate">${esc(b.name)}</span><span class="opacity-70 ml-1 shrink-0">${cnt}題</span>
+    </button>`;
+  }).join('');
+  const cur = banks.find(b => b.id === curEdId);
+  if (cur) {
+    document.getElementById('edBankName').value = cur.name;
+    document.getElementById('edBankText').value = cur.text;
+  }
+  updateEdCount();
+}
+function selectBank(id) { curEdId = id; renderBankModal(); }
+function updateEdCount() {
+  const n = parseBankText(document.getElementById('edBankText').value).length;
+  document.getElementById('edCount').textContent = n + ' 題';
+}
+function newBank() {
+  const id = 'b_' + Date.now();
+  banks.push({ id, name: '自訂新題庫', text: '範例題目：1 + 1 = ?, 2, 1, 3, 4\n範例題目：太陽從哪裡升起？, 東邊, 西邊, 南邊, 北邊' });
+  curEdId = id; saveBanks(); renderBankModal(); fillBankDropdown();
+}
+function saveCurBank() {
+  const cur = banks.find(b => b.id === curEdId); if (!cur) return;
+  const nm = document.getElementById('edBankName').value.trim() || '未命名題庫';
+  const tx = document.getElementById('edBankText').value;
+  if (parseBankText(tx).length < 2) return toast('⚠️ 請至少輸入 2 題（每行格式：題目, 正解, 選項2, 選項3, 選項4）');
+  cur.name = nm; cur.text = tx;
+  saveBanks(); renderBankModal(); fillBankDropdown();
+  toast('✅ 題庫已儲存！');
+}
+function deleteCurBank() {
+  if (banks.length <= 1) return toast('⚠️ 至少要保留一份題庫喔！');
+  if (!confirm('確定刪除此題庫？')) return;
+  banks = banks.filter(b => b.id !== curEdId);
+  curEdId = banks[0].id;
+  saveBanks(); renderBankModal(); fillBankDropdown();
+}
+function exportBanks() {
+  const blob = new Blob([JSON.stringify(banks, null, 2)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'classroom_banks.json'; a.click();
+}
+function importBanks(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const txt = rd.result;
+      if (f.name.endsWith('.json')) {
+        const arr = JSON.parse(txt);
+        if (Array.isArray(arr)) { arr.forEach(x => { if (x.name && x.text) banks.push({ id:'imp_'+Date.now()+Math.random(), name:x.name, text:x.text }); }); }
+      } else {
+        banks.push({ id:'imp_'+Date.now(), name:f.name.replace(/\.[^.]+$/,''), text:txt });
+      }
+      saveBanks(); curEdId = banks[banks.length-1].id; renderBankModal(); fillBankDropdown();
+      toast('🎉 匯入成功！');
+    } catch(err) { toast('❌ 檔案格式錯誤'); }
+  };
+  rd.readAsText(f, 'utf-8');
+}
+function fillBankDropdown() {
+  const sel = document.getElementById('lobbyBankSel');
+  if (!sel) return;
+  sel.innerHTML = banks.map(b => `<option value="${b.id}">${esc(b.name)} (${parseBankText(b.text).length}題)</option>`).join('');
+  if (!banks.some(b => b.id === hostOpt.bankId)) hostOpt.bankId = banks[0].id;
+  sel.value = hostOpt.bankId;
+}
+
+/* =================== 8. FIREBASE WIZARD =================== */
+function openNetModal() {
+  document.getElementById('fbInput').value = fbUrl;
+  document.getElementById('fbStatus').classList.add('hidden');
+  openModal('netModal');
+}
+async function saveAndTestFb() {
+  const u = cleanFbUrl(document.getElementById('fbInput').value);
+  const st = document.getElementById('fbStatus'); st.classList.remove('hidden');
+  if (!u) { st.className = 'p-3 rounded-xl font-black text-sm bg-[#ffe3e3] text-[#c92a2a]'; st.textContent = '❌ 找不到有效的 Firebase 網址（應為 https://xxx.firebasedatabase.app 或 firebaseio.com）'; return; }
+  st.className = 'p-3 rounded-xl font-black text-sm bg-[#eef2ff] text-[#3b5bdb]'; st.textContent = '⏳ 正在測試讀寫連線…';
+  try {
+    const r = await fetch(`${u}/_ping.json`, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ ok:true, t:Date.now() }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status + '（請確認 Realtime Database 規則為測試模式 / 允許讀寫）');
+    fbUrl = u; localStorage.setItem(LS_FB, u);
+    refreshNetBadges();
+    st.className = 'p-3 rounded-xl font-black text-sm bg-[#d3f9d8] text-[#2b8a3e]';
+    st.textContent = '✅ 連線大成功！現在開房間產生的 QR Code 全班平板都能直接掃碼加入！';
+    if (hostCode) updateLobbyQR();
+  } catch(err) {
+    st.className = 'p-3 rounded-xl font-black text-sm bg-[#ffe3e3] text-[#c92a2a]';
+    st.textContent = '❌ 連線失敗：' + err.message;
+  }
+}
+function clearFb() {
+  fbUrl = ''; localStorage.removeItem(LS_FB);
+  document.getElementById('fbInput').value = '';
+  refreshNetBadges();
+  if (hostCode) updateLobbyQR();
+  toast('🏠 已切回本機模式');
+}
+
+/* =================== 9. HOST LOBBY LOGIC =================== */
+let hostCode = '', hostPollIv = null, matchPollIv = null, botIv = null, bigQIv = null;
+let hostOpt = { mode:'tug', display:'self', bankId:banks[0]?.id || '', duration:90, bossIdx:0, bossHp:2400 };
+let hostPlayers = {}; // pid -> { id, name, team, avatar, isBot, score, combo, maxCombo, state, stateTimer }
+let processedEvents = new Set();
+
+async function openHostLobby() {
+  hostCode = String(Math.floor(1000 + Math.random() * 9000));
+  hostPlayers = {}; processedEvents.clear();
+  fillBankDropdown();
+  showScreen('scrLobby');
+  document.getElementById('lobbyCode').textContent = hostCode;
+  setHostOpt('mode', hostOpt.mode);
+  setHostOpt('display', hostOpt.display);
+  refreshNetBadges();
+  updateLobbyQR();
+  await syncMeta('lobby');
+  renderRoster();
+  clearInterval(hostPollIv);
+  hostPollIv = setInterval(pollLobbyPlayers, 1000);
+}
+
+function getJoinUrl() {
+  const base = location.href.split('?')[0];
+  let q = `?room=${hostCode}`;
+  if (fbUrl) q += `&db=${encodeURIComponent(btoa(fbUrl))}`;
+  return base + q;
+}
+function updateLobbyQR() {
+  const url = getJoinUrl();
+  const wrap = document.getElementById('qrWrap');
+  const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(url)}`;
+  wrap.innerHTML = `<img src="${qrSrc}" alt="QR Code" class="w-full h-full object-contain" onerror="this.parentElement.innerHTML='<div class=\\'text-xs font-black text-center p-2\\'>房號<br><span class=\\'text-2xl text-[#ff5252]\\'>${hostCode}</span><br>點複製連結加入</div>'">`;
+}
+function copyJoinLink() {
+  const url = getJoinUrl();
+  navigator.clipboard?.writeText(url).then(() => toast('📋 已複製學生加入連結！')).catch(() => prompt('請複製連結給學生：', url));
+}
+function openTestTab() { window.open(getJoinUrl(), '_blank'); }
+
+function setHostOpt(k, v) {
+  hostOpt[k] = v;
+  if (k === 'mode') {
+    document.getElementById('mTugBtn').className = 'btn py-2 text-sm ' + (v==='tug'?'btn-red':'btn-white');
+    document.getElementById('mBossBtn').className = 'btn py-2 text-sm ' + (v==='boss'?'btn-purple':'btn-white');
+    document.getElementById('bossPickerRow').classList.toggle('hidden', v !== 'boss');
+  }
+  if (k === 'display') {
+    document.getElementById('dSelfBtn').className = 'btn py-2 text-xs sm:text-sm ' + (v==='self'?'btn-purple':'btn-white');
+    document.getElementById('dBigBtn').className = 'btn py-2 text-xs sm:text-sm ' + (v==='big'?'btn-orange':'btn-white');
+  }
+  renderRoster();
+  if (hostCode) syncMeta('lobby');
+}
+
+function getActiveQuestions() {
+  const b = banks.find(x => x.id === hostOpt.bankId) || banks[0];
+  return parseBankText(b.text);
+}
+async function syncMeta(status='lobby', extra={}) {
+  const qs = getActiveQuestions();
+  await Net.put(`rooms/${hostCode}/meta`, {
+    mode: hostOpt.mode, display: hostOpt.display, bossIdx: hostOpt.bossIdx,
+    bossHp: hostOpt.bossHp, duration: hostOpt.duration,
+    status, bank: qs, ts: Date.now(), ...extra
+  });
+}
+
+async function pollLobbyPlayers() {
+  const remote = await Net.get(`rooms/${hostCode}/players`);
+  if (remote) {
+    Object.values(remote).forEach(p => {
+      if (!hostPlayers[p.id]) hostPlayers[p.id] = { ...p, score:0, combo:0, maxCombo:0, anim:'idle', animT:0 };
+    });
+    renderRoster();
+  }
+}
+
+const BOT_NAMES = ['小宇','沛沛','阿傑','米粒','浩浩','小柔','大寶','可樂','圓圓','小翔','糖糖','阿哲'];
+function addBots(n) {
+  const existing = Object.keys(hostPlayers).length;
+  for (let i = 0; i < n; i++) {
+    const id = 'bot_' + Date.now() + '_' + i;
+    const team = (existing + i) % 2 === 0 ? 'red' : 'blue';
+    hostPlayers[id] = {
+      id, name: '🤖' + BOT_NAMES[(existing + i) % BOT_NAMES.length],
+      team, avatar: (existing + i) % HEROES.length, isBot: true,
+      score:0, combo:0, maxCombo:0, anim:'idle', animT:0
+    };
+  }
+  sfx(660, .07);
+  renderRoster();
+}
+function clearBots() {
+  Object.keys(hostPlayers).forEach(id => { if (hostPlayers[id].isBot) delete hostPlayers[id]; });
+  renderRoster();
+}
+
+function renderRoster() {
+  const list = Object.values(hostPlayers);
+  document.getElementById('rosterCount').textContent = list.length;
+  const grid = document.getElementById('rosterGrid');
+  if (hostOpt.mode === 'tug') {
+    const reds = list.filter(p => p.team === 'red'), blues = list.filter(p => p.team === 'blue');
+    grid.innerHTML = `
+      <div class="bg-[#3d1928] border-3 border-[#ff5252] rounded-2xl p-3">
+        <div class="font-black text-[#ff8787] mb-2">🔴 紅隊（${reds.length} 人）</div>
+        <div class="flex flex-wrap gap-1.5">${reds.length ? reds.map(p => chipHTML(p)).join('') : '<span class="text-xs text-white/50">等待隊員加入…</span>'}</div>
+      </div>
+      <div class="bg-[#162747] border-3 border-[#3b82f6] rounded-2xl p-3">
+        <div class="font-black text-[#74c0fc] mb-2">🔵 藍隊（${blues.length} 人）</div>
+        <div class="flex flex-wrap gap-1.5">${blues.length ? blues.map(p => chipHTML(p)).join('') : '<span class="text-xs text-white/50">等待隊員加入…</span>'}</div>
+      </div>`;
+  } else {
+    grid.innerHTML = `
+      <div class="sm:col-span-2 bg-[#2c1d4d] border-3 border-[#a78bfa] rounded-2xl p-3">
+        <div class="font-black text-[#ddd6fe] mb-2">⚔️ 討伐軍團全員（${list.length} 人合力對抗 ${BOSSES[hostOpt.bossIdx].emoji} ${BOSSES[hostOpt.bossIdx].name}！）</div>
+        <div class="flex flex-wrap gap-1.5">${list.length ? list.map(p => chipHTML(p)).join('') : '<span class="text-xs text-white/50">等待勇士加入…</span>'}</div>
+      </div>`;
+  }
+}
+function chipHTML(p) {
+  return `<span class="bg-white/15 border border-white/25 rounded-full px-3 py-1 text-xs font-black flex items-center gap-1">${HEROES[p.avatar%HEROES.length].name.slice(0,2)} ${esc(p.name)}</span>`;
+}
+function leaveHostToHome() {
+  clearInterval(hostPollIv); clearInterval(matchPollIv); clearInterval(botIv); clearInterval(bigQIv);
+  showScreen('scrHome');
+}
+
+/* =================== 10. HOST ARENA ENGINE (TUG-OF-WAR + BOSS RAID) =================== */
+let match = { running:false, timeLeft:90, rope:0, redPwr:0, bluePwr:0, bossHp:2400, bossMaxHp:2400, bossFlash:0, bossSkillTimer:14, bossMsg:'', shake:0, curQIdx:0, curShuffled:[] };
+let arenaParticles = [], arenaFloats = [], arenaProjectiles = [];
+let arenaRaf = null, arenaLastTs = 0;
+
+async function startMatch() {
+  const qs = getActiveQuestions();
+  if (qs.length < 2) return toast('⚠️ 題庫至少需要 2 題喔！');
+  if (Object.keys(hostPlayers).length === 0) {
+    addBots(6);
+    toast('🤖 尚無學生加入，已自動派出 6 位電腦小學生陪戰！');
+  }
+  clearInterval(hostPollIv); clearInterval(matchPollIv); clearInterval(botIv); clearInterval(bigQIv);
+  processedEvents.clear();
+  await Net.put(`rooms/${hostCode}/events`, null);
+
+  Object.values(hostPlayers).forEach(p => { p.score = 0; p.combo = 0; p.maxCombo = 0; p.anim = 'idle'; p.animT = 0; });
+  match = {
+    running: false, timeLeft: hostOpt.duration, rope: 0, redPwr: 0, bluePwr: 0,
+    bossHp: hostOpt.bossHp, bossMaxHp: hostOpt.bossHp, bossFlash: 0, bossSkillTimer: 14, bossMsg: '',
+    shake: 0, curQIdx: 0, curShuffled: []
+  };
+  arenaParticles = []; arenaFloats = []; arenaProjectiles = [];
+
+  showScreen('scrArena');
+  document.getElementById('winOverlay').classList.add('hidden');
+  document.getElementById('arenaRoomMini').textContent = '房號 ' + hostCode;
+  document.getElementById('bigQBar').classList.toggle('hidden', hostOpt.display !== 'big');
+
+  // Setup HUD for Tug vs Boss
+  if (hostOpt.mode === 'tug') {
+    document.getElementById('arenaLeftHud').innerHTML = `<span class="bg-[#ff5252] px-3 py-1 rounded-xl border-2 border-white">🔴 紅隊 <span id="hudRedPwr">0</span></span>`;
+    document.getElementById('arenaRightHud').innerHTML = `<span class="bg-[#3b82f6] px-3 py-1 rounded-xl border-2 border-white">🔵 藍隊 <span id="hudBluePwr">0</span></span>`;
+  } else {
+    const bs = BOSSES[hostOpt.bossIdx];
+    document.getElementById('arenaLeftHud').innerHTML = `<span class="bg-[#8b5cf6] px-3 py-1 rounded-xl border-2 border-white">${bs.emoji} ${bs.name}</span>`;
+    document.getElementById('arenaRightHud').innerHTML = `<span class="bg-[#ff5252] px-3 py-1 rounded-xl border-2 border-white">HP <span id="hudBossHp">${match.bossHp}</span></span>`;
+  }
+
+  resizeArena();
+  // 3-2-1 Countdown
+  const cd = document.getElementById('cdOverlay'), ct = document.getElementById('cdText');
+  cd.classList.remove('hidden');
+  for (const step of ['3','2','1','🔥 GO!']) {
+    ct.textContent = step; sfx(step.includes('GO') ? 980 : 520, 0.14);
+    await new Promise(r => setTimeout(r, 700));
+  }
+  cd.classList.add('hidden');
+
+  match.running = true;
+  if (hostOpt.display === 'big') loadBigQuestion(0);
+  await syncMeta('playing', { curQ: match.curQIdx, curOpts: match.curShuffled });
+  await pushArenaState('playing');
+
+  arenaLastTs = performance.now();
+  cancelAnimationFrame(arenaRaf);
+  arenaRaf = requestAnimationFrame(arenaLoop);
+
+  matchPollIv = setInterval(pollArenaEvents, 450);
+  botIv = setInterval(tickBots, 950);
+}
+
+function loadBigQuestion(idx) {
+  const qs = getActiveQuestions();
+  match.curQIdx = idx % qs.length;
+  const q = qs[match.curQIdx];
+  match.curShuffled = q.opts.slice().sort(() => Math.random() - 0.5);
+  document.getElementById('bigQNum').textContent = `第 ${match.curQIdx + 1} 題`;
+  document.getElementById('bigQText').textContent = q.q;
+  const cols = ['bg-[#ff5252]','bg-[#3b82f6]','bg-[#fab005] text-[#2d1e3e]','bg-[#2ecc71]'];
+  const syms = ['▲','◆','●','■'];
+  document.getElementById('bigQOpts').innerHTML = match.curShuffled.map((o, i) => `
+    <div class="${cols[i]} border-3 border-[#2d1e3e] rounded-xl px-3 py-2 font-black text-sm sm:text-base text-white flex items-center gap-2">
+      <span class="bg-black/25 w-6 h-6 rounded flex items-center justify-center shrink-0 text-white">${syms[i]}</span>
+      <span class="truncate">${esc(o)}</span>
+    </div>`).join('');
+  pushArenaState('playing');
+}
+function nextBigQuestion() {
+  if (!match.running) return;
+  loadBigQuestion(match.curQIdx + 1);
+  sfx(740, 0.07);
+}
+
+async function pushArenaState(status, winner='') {
+  await Net.put(`rooms/${hostCode}/state`, {
+    status, winner, rope: Math.round(match.rope),
+    bossHp: match.bossHp, bossMaxHp: match.bossMaxHp,
+    curQ: match.curQIdx, curOpts: match.curShuffled, ts: Date.now()
+  });
+}
+
+async function pollArenaEvents() {
+  if (!match.running) return;
+  const evs = await Net.get(`rooms/${hostCode}/events`);
+  if (!evs) return;
+  Object.entries(evs).forEach(([k, ev]) => {
+    if (processedEvents.has(k)) return;
+    processedEvents.add(k);
+    applyPlayerAction(ev);
+  });
+}
+
+function tickBots() {
+  if (!match.running) return;
+  const bots = Object.values(hostPlayers).filter(p => p.isBot);
+  if (!bots.length) return;
+  const b = bots[Math.floor(Math.random() * bots.length)];
+  const ok = Math.random() < 0.78;
+  b.combo = ok ? b.combo + 1 : 0;
+  applyPlayerAction({ pid:b.id, name:b.name, team:b.team, avatar:b.avatar, ok, combo:b.combo });
+}
+
+function applyPlayerAction(ev) {
+  if (!match.running) return;
+  let p = hostPlayers[ev.pid];
+  if (!p) {
+    p = hostPlayers[ev.pid] = { id:ev.pid, name:ev.name||'戰士', team:ev.team||'red', avatar:ev.avatar||0, score:0, combo:0, maxCombo:0, anim:'idle', animT:0 };
+  }
+  const cv = document.getElementById('arenaCv');
+  const W = cv.width, H = cv.height;
+
+  if (ev.ok) {
+    const crit = (ev.combo || 1) >= 3;
+    const pwr = crit ? 22 : 10;
+    p.score += pwr; p.combo = ev.combo || (p.combo + 1); p.maxCombo = Math.max(p.maxCombo, p.combo);
+    p.anim = crit ? 'burst' : 'pull'; p.animT = 0.65;
+    sfxHit(crit);
+    if (crit) match.shake = 10;
+
+    if (hostOpt.mode === 'tug') {
+      const dir = p.team === 'red' ? -1 : 1;
+      match.rope = Math.max(-100, Math.min(100, match.rope + dir * (crit ? 6.5 : 3.2)));
+      if (p.team === 'red') match.redPwr += pwr; else match.bluePwr += pwr;
+      const fx = p.team === 'red' ? W * 0.28 + Math.random()*80 : W * 0.72 - Math.random()*80;
+      const fy = H * 0.45 + Math.random()*50;
+      arenaFloats.push({ x:fx, y:fy, txt: crit ? `🔥 ${p.name} 燃燒大絕!` : `${p.name} +${pwr}`, col: crit ? '#ffd43b' : (p.team==='red'?'#ff8787':'#74c0fc'), life:1.1 });
+      spawnParticles(W/2 + (match.rope/100)*(W*0.32), H*0.62, crit?'#ffd43b':'#fff', crit?18:8);
+      document.getElementById('hudRedPwr').textContent = match.redPwr;
+      document.getElementById('hudBluePwr').textContent = match.bluePwr;
+      if (Math.abs(match.rope) >= 100) finishMatch(match.rope <= -100 ? '🔴 紅隊壓倒性獲勝！' : '🔵 藍隊壓倒性獲勝！');
+    } else {
+      const dmg = crit ? 140 : 65;
+      match.bossHp = Math.max(0, match.bossHp - dmg);
+      match.bossFlash = 0.25;
+      if (crit) match.shake = 14;
+      const sx = W * 0.16 + Math.random() * (W * 0.22), sy = H * 0.56 + Math.random() * 60;
+      arenaProjectiles.push({ x:sx, y:sy, tx:W*0.76, ty:H*0.48, prog:0, col:crit?'#ffd43b':'#48dbfb', dmg, who:p.name, crit });
+      document.getElementById('hudBossHp').textContent = match.bossHp;
+      if (match.bossHp <= 0) finishMatch(`🏆 全班大勝利！擊敗了${BOSSES[hostOpt.bossIdx].name}！`);
+    }
+  } else {
+    p.combo = 0; p.anim = 'dizzy'; p.animT = 0.7;
+    if (hostOpt.mode === 'tug') {
+      const fx = p.team === 'red' ? W * 0.26 : W * 0.74;
+      arenaFloats.push({ x:fx, y:H*0.5, txt:`💫 ${p.name} 腳滑了！`, col:'#cbd5e1', life:0.9 });
+    }
+  }
+}
+
+function spawnParticles(x, y, col, n=10) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random()*Math.PI*2, sp = 70 + Math.random()*200;
+    arenaParticles.push({ x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 60, r:3+Math.random()*5, col, life:0.5+Math.random()*0.25 });
+  }
+}
+
+function resizeArena() {
+  const wrap = document.getElementById('arenaCanvasWrap'), cv = document.getElementById('arenaCv');
+  const r = wrap.getBoundingClientRect();
+  cv.width = Math.max(480, Math.floor(r.width));
+  cv.height = Math.max(300, Math.floor(r.height));
+}
+window.addEventListener('resize', () => { if (document.getElementById('scrArena').classList.contains('active')) resizeArena(); });
+
+function arenaLoop(ts) {
+  if (!match.running) return;
+  const dt = Math.min(0.05, (ts - arenaLastTs) / 1000);
+  arenaLastTs = ts;
+  match.timeLeft -= dt;
+  document.getElementById('arenaTime').textContent = Math.max(0, Math.ceil(match.timeLeft));
+
+  if (match.shake > 0) match.shake = Math.max(0, match.shake - dt * 35);
+  if (match.bossFlash > 0) match.bossFlash = Math.max(0, match.bossFlash - dt);
+  if (hostOpt.mode === 'boss') {
+    match.bossSkillTimer -= dt;
+    if (match.bossSkillTimer <= 0) {
+      match.bossSkillTimer = 15;
+      const skills = BOSSES[hostOpt.bossIdx].skills;
+      match.bossMsg = skills[Math.floor(Math.random()*skills.length)];
+      match.shake = 12; sfxWrong();
+      setTimeout(() => { match.bossMsg = ''; }, 3200);
+    }
+  }
+  Object.values(hostPlayers).forEach(p => { if (p.animT > 0) { p.animT -= dt; if (p.animT <= 0) p.anim = 'idle'; } });
+  for (let i = arenaParticles.length-1; i >= 0; i--) {
+    const pt = arenaParticles[i]; pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.vy += 380*dt; pt.life -= dt;
+    if (pt.life <= 0) arenaParticles.splice(i,1);
+  }
+  for (let i = arenaFloats.length-1; i >= 0; i--) {
+    const f = arenaFloats[i]; f.y -= 55*dt; f.life -= dt;
+    if (f.life <= 0) arenaFloats.splice(i,1);
+  }
+  for (let i = arenaProjectiles.length-1; i >= 0; i--) {
+    const pr = arenaProjectiles[i]; pr.prog += dt * 3.4;
+    if (pr.prog >= 1) {
+      spawnParticles(pr.tx, pr.ty, pr.col, pr.crit?20:10);
+      arenaFloats.push({ x:pr.tx + (Math.random()-0.5)*70, y:pr.ty - 30, txt: pr.crit ? `💥 CRIT -${pr.dmg} (${pr.who})` : `-${pr.dmg}`, col: pr.crit?'#ffd43b':'#74e8ff', life:1.1 });
+      arenaProjectiles.splice(i, 1);
+    }
+  }
+
+  drawArena(ts / 1000);
+
+  if (match.timeLeft <= 0) {
+    if (hostOpt.mode === 'tug') {
+      const w = match.rope < -2 ? '🔴 紅隊獲勝！' : match.rope > 2 ? '🔵 藍隊獲勝！' : '🤝 勢均力敵！平手！';
+      finishMatch(w);
+    } else {
+      finishMatch(match.bossHp <= 0 ? '🏆 全班勝利！' : `😈 時間到！魔王還剩 ${match.bossHp} HP，差一點就贏了！`);
+    }
+    return;
+  }
+  arenaRaf = requestAnimationFrame(arenaLoop);
+}
+
+function drawArena(t) {
+  const cv = document.getElementById('arenaCv'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.save();
+  if (match.shake > 0) ctx.translate((Math.random()-0.5)*match.shake, (Math.random()-0.5)*match.shake);
+
+  if (hostOpt.mode === 'tug') {
+    // Cheerful Day Sports Ground
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.62);
+    sky.addColorStop(0, '#4dabf7'); sky.addColorStop(1, '#a5d8ff');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    // Clouds
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 4; i++) {
+      const cx = ((i * 260 + t * 18) % (W + 160)) - 80;
+      ctx.fillRect(cx, 36 + (i%2)*24, 90, 22); ctx.fillRect(cx+16, 22 + (i%2)*24, 54, 16);
+    }
+    // Grass & Track
+    ctx.fillStyle = '#51cf66'; ctx.fillRect(0, H * 0.56, W, H * 0.44);
+    ctx.fillStyle = '#e9c46a'; ctx.fillRect(0, H * 0.68, W, H * 0.18);
+    // Mud Pit Center
+    ctx.fillStyle = '#6f4e37';
+    ctx.beginPath(); ctx.ellipse(W/2, H*0.77, W*0.14, 24, 0, 0, Math.PI*2); ctx.fill();
+    // Win Lines
+    ctx.strokeStyle = '#ff5252'; ctx.lineWidth = 4; ctx.setLineDash([8,6]);
+    ctx.beginPath(); ctx.moveTo(W*0.18, H*0.58); ctx.lineTo(W*0.18, H*0.92); ctx.stroke();
+    ctx.strokeStyle = '#3b82f6';
+    ctx.beginPath(); ctx.moveTo(W*0.82, H*0.58); ctx.lineTo(W*0.82, H*0.92); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Top Rope Progress Gauge
+    const gw = Math.min(440, W * 0.65), gx = (W - gw) / 2, gy = 18;
+    ctx.fillStyle = '#2d1e3e'; ctx.fillRect(gx - 4, gy - 4, gw + 8, 24);
+    ctx.fillStyle = '#ff5252'; ctx.fillRect(gx, gy, gw / 2, 16);
+    ctx.fillStyle = '#3b82f6'; ctx.fillRect(gx + gw / 2, gy, gw / 2, 16);
+    const knotGaugeX = gx + gw * (0.5 + match.rope / 200);
+    ctx.fillStyle = '#ffd43b'; ctx.fillRect(knotGaugeX - 8, gy - 6, 16, 28);
+
+    // Rope + Shift
+    const shift = (match.rope / 100) * (W * 0.32);
+    const ry = H * 0.72;
+    ctx.strokeStyle = '#8d5524'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(W*0.06 + shift, ry); ctx.lineTo(W*0.94 + shift, ry); ctx.stroke();
+    ctx.strokeStyle = '#d4a373'; ctx.lineWidth = 4; ctx.setLineDash([12,10]);
+    ctx.beginPath(); ctx.moveTo(W*0.06 + shift, ry); ctx.lineTo(W*0.94 + shift, ry); ctx.stroke();
+    ctx.setLineDash([]);
+    // Center Red Ribbon Knot
+    ctx.fillStyle = '#ff2e2e'; ctx.fillRect(W/2 + shift - 8, ry - 12, 16, 30);
+
+    // Draw Red & Blue Heroes pulling!
+    const reds = Object.values(hostPlayers).filter(p => p.team === 'red').slice(0, 12);
+    const blues = Object.values(hostPlayers).filter(p => p.team === 'blue').slice(0, 12);
+    const sc = Math.max(2.2, Math.min(3.5, W / 280));
+    reds.forEach((p, i) => {
+      const px = W*0.36 + shift - i * Math.min(46, (W*0.28)/Math.max(1, reds.length));
+      const py = ry - 6 + (i % 2) * 14;
+      drawPixelHero(ctx, px, py, p.avatar, sc, true, p.anim, t);
+      drawNameTag(ctx, px, py + 12*sc, p.name, '#ff5252');
+    });
+    blues.forEach((p, i) => {
+      const px = W*0.64 + shift + i * Math.min(46, (W*0.28)/Math.max(1, blues.length));
+      const py = ry - 6 + (i % 2) * 14;
+      drawPixelHero(ctx, px, py, p.avatar, sc, false, p.anim, t);
+      drawNameTag(ctx, px, py + 12*sc, p.name, '#3b82f6');
+    });
+  } else {
+    // Dramatic Boss Castle Arena
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#1e1038'); bg.addColorStop(0.68, '#3b1557'); bg.addColorStop(1, '#26172e');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#3c2a4d'; ctx.fillRect(0, H * 0.68, W, H * 0.32);
+
+    // Giant Boss HP Bar
+    const bw = Math.min(540, W * 0.72), bx = (W - bw) / 2, by = 18;
+    const pct = Math.max(0, match.bossHp / match.bossMaxHp);
+    ctx.fillStyle = '#110a1f'; ctx.fillRect(bx - 4, by - 4, bw + 8, 28);
+    ctx.fillStyle = '#ff4757'; ctx.fillRect(bx, by, bw * pct, 20);
+    ctx.fillStyle = '#fff'; ctx.font = '900 13px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(`${BOSSES[hostOpt.bossIdx].name}  HP ${match.bossHp} / ${match.bossMaxHp}`, W/2, by + 15);
+
+    // Boss Sprite on Right
+    const bs = BOSSES[hostOpt.bossIdx];
+    const bossX = W * 0.77, bossY = H * 0.52 + Math.sin(t * 4) * 10;
+    ctx.save();
+    ctx.translate(bossX, bossY);
+    if (match.bossFlash > 0) ctx.filter = 'brightness(2.5)';
+    ctx.fillStyle = bs.col;
+    ctx.beginPath(); ctx.arc(0, 0, Math.min(82, H * 0.22), 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = bs.accent; ctx.lineWidth = 6; ctx.stroke();
+    ctx.font = `${Math.min(96, Math.floor(H * 0.25))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(bs.emoji, 0, 4);
+    ctx.restore();
+
+    if (match.bossMsg) {
+      ctx.fillStyle = '#ff4757'; ctx.fillRect(W*0.46, H*0.18, W*0.48, 42);
+      ctx.strokeStyle = '#ffd86b'; ctx.lineWidth = 3; ctx.strokeRect(W*0.46, H*0.18, W*0.48, 42);
+      ctx.fillStyle = '#fff'; ctx.font = '900 16px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('📢 ' + match.bossMsg, W*0.7, H*0.18 + 26);
+    }
+
+    // All Heroes on Left
+    const heroes = Object.values(hostPlayers).slice(0, 18);
+    const sc = Math.max(2.2, Math.min(3.2, W / 300));
+    heroes.forEach((p, i) => {
+      const col = i % 3, row = Math.floor(i / 3);
+      const px = W * 0.1 + col * Math.min(86, W * 0.12);
+      const py = H * 0.45 + row * Math.min(62, (H * 0.42) / Math.max(1, Math.ceil(heroes.length/3)));
+      drawPixelHero(ctx, px, py, p.avatar, sc, false, p.anim, t);
+      drawNameTag(ctx, px, py + 11*sc, p.name, '#8b5cf6');
+    });
+
+    // Energy Projectiles flying to Boss!
+    arenaProjectiles.forEach(pr => {
+      const px = pr.x + (pr.tx - pr.x) * pr.prog;
+      const py = pr.y + (pr.ty - pr.y) * pr.prog - Math.sin(pr.prog * Math.PI) * 55;
+      ctx.fillStyle = pr.col;
+      ctx.beginPath(); ctx.arc(px, py, pr.crit ? 14 : 9, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  // Particles & Floating Texts
+  arenaParticles.forEach(pt => {
+    ctx.globalAlpha = Math.max(0, pt.life); ctx.fillStyle = pt.col;
+    ctx.fillRect(pt.x, pt.y, pt.r, pt.r);
+  });
+  ctx.globalAlpha = 1;
+  arenaFloats.forEach(f => {
+    ctx.globalAlpha = Math.min(1, f.life * 1.4);
+    ctx.font = '900 20px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeText(f.txt, f.x, f.y);
+    ctx.fillStyle = f.col; ctx.fillText(f.txt, f.x, f.y);
+  });
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function drawNameTag(ctx, x, y, name, bg) {
+  ctx.font = 'bold 11px "Noto Sans TC", sans-serif'; ctx.textAlign = 'center';
+  const w = Math.max(44, ctx.measureText(name).width + 12);
+  ctx.fillStyle = bg; ctx.fillRect(x - w/2, y - 10, w, 16);
+  ctx.fillStyle = '#fff'; ctx.fillText(name, x, y + 2);
+}
+
+async function finishMatch(winnerTitle) {
+  match.running = false;
+  clearInterval(matchPollIv); clearInterval(botIv); clearInterval(bigQIv);
+  cancelAnimationFrame(arenaRaf);
+  await pushArenaState('ended', winnerTitle);
+
+  const ranked = Object.values(hostPlayers).sort((a,b) => b.score - a.score).slice(0, 5);
+  document.getElementById('winTitle').textContent = winnerTitle;
+  document.getElementById('winSub').textContent = hostOpt.mode === 'tug'
+    ? `紅隊總戰力 ${match.redPwr} vs. 藍隊總戰力 ${match.bluePwr}`
+    : `剩餘時間 ${Math.max(0, Math.ceil(match.timeLeft))} 秒`;
+  document.getElementById('winMvpList').innerHTML = ranked.map((p, i) => `
+    <div class="flex items-center justify-between bg-white/10 rounded-xl px-3 py-1.5">
+      <span>${i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.'} ${esc(p.name)}</span>
+      <span class="text-[#ffd86b]">戰力 ${p.score}（最高 ${p.maxCombo} 連擊）</span>
+    </div>`).join('');
+  document.getElementById('winOverlay').classList.remove('hidden');
+  sfxWin(); burstConfetti();
+}
+function endMatchEarly() { if (match.running) finishMatch('🏁 比賽提前結束！'); }
+async function backToLobby() {
+  document.getElementById('winOverlay').classList.add('hidden');
+  showScreen('scrLobby');
+  await syncMeta('lobby');
+  clearInterval(hostPollIv); hostPollIv = setInterval(pollLobbyPlayers, 1000);
+}
+
+/* =================== 11. STUDENT JOIN & PLAY CONTROLLER =================== */
+let stu = { id:'', code:'', name:'', team:'red', avatar:0, meta:null, pollIv:null, qIdx:0, right:0, combo:0, maxCombo:0, answeredBigQ:-1 };
+
+function openStudentJoin(prefillCode='') {
+  showScreen('scrStudent');
+  document.getElementById('stuJoinCard').classList.remove('hidden');
+  document.getElementById('stuWaitCard').classList.add('hidden');
+  document.getElementById('stuPlayCard').classList.add('hidden');
+  document.getElementById('stuEndCard').classList.add('hidden');
+  if (prefillCode) document.getElementById('stuCode').value = prefillCode;
+  renderStuAvatars();
+  refreshNetBadges();
+}
+function stuPickTeam(t) {
+  stu.team = t;
+  document.getElementById('stRed').className = 'btn py-2 text-base ' + (t==='red'?'btn-red':'btn-white');
+  document.getElementById('stBlue').className = 'btn py-2 text-base ' + (t==='blue'?'btn-blue':'btn-white');
+}
+function renderStuAvatars() {
+  document.getElementById('stuAvatarGrid').innerHTML = HEROES.map((h, i) => `
+    <button onclick="stu.avatar=${i};renderStuAvatars();sfx(600+${i}*25,.05)" class="rounded-xl p-1 border-3 flex flex-col items-center ${stu.avatar===i?'border-[#ff5252] bg-[#fff3cd]':'border-[#e5d5be] bg-white'}">
+      <canvas id="avThumb${i}" width="36" height="36"></canvas>
+      <span class="text-[10px] font-black leading-none mt-0.5">${h.name.slice(0,3)}</span>
+    </button>`).join('');
+  HEROES.forEach((_, i) => {
+    const c = document.getElementById('avThumb'+i);
+    if (c) drawPixelHero(c.getContext('2d'), 18, 25, i, 1.4, false, 'idle', 0);
+  });
+}
+
+async function joinRoom() {
+  const code = document.getElementById('stuCode').value.trim();
+  const name = document.getElementById('stuName').value.trim();
+  const err = document.getElementById('stuJoinErr'); err.classList.add('hidden');
+  if (code.length !== 4) { err.textContent = '請輸入 4 位數房號！'; err.classList.remove('hidden'); return; }
+  if (!name) { err.textContent = '請輸入你的名字喔！'; err.classList.remove('hidden'); return; }
+
+  const meta = await Net.get(`rooms/${code}/meta`);
+  if (!meta) {
+    err.textContent = Net.isCloud() ? '找不到這個房號，請確認老師是否已開房！' : '找不到房號！（本機模式需在同一台電腦先開「老師開房間」分頁）';
+    err.classList.remove('hidden'); return;
+  }
+  stu.id = 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+  stu.code = code; stu.name = name; stu.meta = meta;
+  stu.right = 0; stu.combo = 0; stu.maxCombo = 0; stu.qIdx = 0; stu.answeredBigQ = -1;
+
+  await Net.put(`rooms/${code}/players/${stu.id}`, { id:stu.id, name:stu.name, team:stu.team, avatar:stu.avatar, joinedAt:Date.now() });
+  sfxHit(true);
+
+  document.getElementById('stuJoinCard').classList.add('hidden');
+  document.getElementById('stuWaitCard').classList.remove('hidden');
+  document.getElementById('stuWaitBadge').textContent = `${stu.team==='red'?'🔴 紅隊':'🔵 藍隊'}・房號 ${code}`;
+  document.getElementById('stuWaitBadge').className = 'inline-block px-4 py-1 rounded-full font-black text-sm ' + (stu.team==='red'?'bg-[#ff5252]':'bg-[#3b82f6]');
+  document.getElementById('stuWaitName').textContent = stu.name;
+  const wc = document.getElementById('stuWaitAv');
+  wc.getContext('2d').clearRect(0,0,96,96);
+  drawPixelHero(wc.getContext('2d'), 48, 66, stu.avatar, 3.6, false, 'pull', 0);
+
+  clearInterval(stu.pollIv);
+  stu.pollIv = setInterval(pollStudentState, 900);
+}
+
+async function pollStudentState() {
+  const meta = await Net.get(`rooms/${stu.code}/meta`);
+  const st = await Net.get(`rooms/${stu.code}/state`);
+  if (!meta) return;
+  stu.meta = meta;
+
+  const status = st?.status || meta.status;
+  if (status === 'playing') {
+    if (document.getElementById('stuPlayCard').classList.contains('hidden')) {
+      document.getElementById('stuWaitCard').classList.add('hidden');
+      document.getElementById('stuEndCard').classList.add('hidden');
+      document.getElementById('stuPlayCard').classList.remove('hidden');
+      document.getElementById('stuPlayWho').textContent = `${stu.team==='red'?'🔴':'🔵'} ${stu.name}`;
+      stu.right = 0; stu.combo = 0; stu.maxCombo = 0; stu.qIdx = Math.floor(Math.random() * meta.bank.length); stu.answeredBigQ = -1;
+      updateStuHud();
+      if (meta.display === 'self') renderStuSelfQ();
+      else renderStuBigQ(st);
+    } else if (meta.display === 'big' && st && st.curQ !== stu.lastBigShown) {
+      renderStuBigQ(st);
+    }
+  } else if (status === 'ended') {
+    if (!document.getElementById('stuPlayCard').classList.contains('hidden')) {
+      document.getElementById('stuPlayCard').classList.add('hidden');
+      document.getElementById('stuEndCard').classList.remove('hidden');
+      document.getElementById('stuEndTitle').textContent = st?.winner || '比賽結束！';
+      document.getElementById('stuEndRight').textContent = stu.right;
+      document.getElementById('stuEndCombo').textContent = 'x' + stu.maxCombo;
+      sfxWin();
+    }
+  }
+}
+
+function updateStuHud() {
+  document.getElementById('stuCombo').textContent = '🔥 x' + stu.combo;
+  document.getElementById('stuScore').textContent = '答對 ' + stu.right;
+}
+
+const SYMS = ['▲','◆','●','■'];
+const BCOLS = ['btn-red','btn-blue','btn-yellow','btn-green'];
+
+function renderStuSelfQ() {
+  const bank = stu.meta.bank;
+  const q = bank[stu.qIdx % bank.length];
+  const opts = q.opts.slice().sort(() => Math.random() - 0.5);
+  document.getElementById('stuQTitle').textContent = q.q;
+  document.getElementById('stuOpts').innerHTML = opts.map((o, i) => `
+    <button onclick="stuAnswer('${esc(o)}','${esc(q.ans)}',false)" class="btn ${BCOLS[i]} py-4 px-3 text-base sm:text-lg text-left justify-start">
+      <span class="bg-black/20 w-7 h-7 rounded flex items-center justify-center shrink-0">${SYMS[i]}</span>
+      <span>${esc(o)}</span>
+    </button>`).join('');
+}
+
+function renderStuBigQ(st) {
+  stu.lastBigShown = st.curQ;
+  const q = stu.meta.bank[st.curQ % stu.meta.bank.length];
+  const opts = st.curOpts || q.opts;
+  document.getElementById('stuQTitle').textContent = `👀 請看大螢幕第 ${st.curQ + 1} 題！選出對應顏色方塊：`;
+  const names = ['紅色 ▲','藍色 ◆','黃色 ●','綠色 ■'];
+  document.getElementById('stuOpts').innerHTML = opts.map((o, i) => `
+    <button onclick="stuAnswer('${esc(o)}','${esc(q.ans)}',true)" class="btn ${BCOLS[i]} py-8 text-2xl sm:text-3xl">${names[i]}</button>`).join('');
+}
+
+async function stuAnswer(pick, ans, isBig) {
+  if (isBig && stu.answeredBigQ === stu.lastBigShown) return;
+  if (isBig) stu.answeredBigQ = stu.lastBigShown;
+
+  const ok = pick === ans;
+  const fb = document.getElementById('stuFeedback'); fb.classList.remove('hidden');
+  if (ok) {
+    stu.right++; stu.combo++; stu.maxCombo = Math.max(stu.maxCombo, stu.combo);
+    sfxHit(stu.combo >= 3);
+    fb.className = 'text-center font-black text-base sm:text-lg py-2 px-4 rounded-2xl border-3 border-[#2d1e3e] bg-[#2ecc71] text-white';
+    fb.textContent = stu.combo >= 3 ? `🔥 ${stu.combo} 連擊！發動燃燒大絕！力氣加倍！` : '✅ 答對了！成功出力！';
+  } else {
+    stu.combo = 0; sfxWrong();
+    fb.className = 'text-center font-black text-base sm:text-lg py-2 px-4 rounded-2xl border-3 border-[#2d1e3e] bg-[#ff5252] text-white';
+    fb.textContent = `❌ 答錯了！正解是：${ans}`;
+  }
+  updateStuHud();
+  await Net.push(`rooms/${stu.code}/events`, { pid:stu.id, name:stu.name, team:stu.team, avatar:stu.avatar, ok, combo:stu.combo, ts:Date.now() });
+
+  if (!isBig) {
+    document.querySelectorAll('#stuOpts button').forEach(b => b.disabled = true);
+    setTimeout(() => {
+      stu.qIdx++;
+      fb.classList.add('hidden');
+      renderStuSelfQ();
+    }, ok ? 360 : 850);
+  } else {
+    document.querySelectorAll('#stuOpts button').forEach(b => { b.disabled = true; b.style.opacity = '0.45'; });
+  }
+}
+
+function leaveStudent() { clearInterval(stu.pollIv); showScreen('scrHome'); }
+
+/* =================== 12. BOOT =================== */
+refreshNetBadges();
+fillBankDropdown();
+if (urlParams.get('room')) {
+  openStudentJoin(urlParams.get('room'));
+}
+</script>
+</body>
+</html>
